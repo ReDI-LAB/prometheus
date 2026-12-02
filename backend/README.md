@@ -2,6 +2,12 @@
 
 Python FastAPI backend for Project Prometheus.
 
+## Documentation
+
+- [docs/INSTALL.md](docs/INSTALL.md): install Prometheus on a Windows or Mac computer, step by step, for non-developers.
+- [docs/STAFF-GUIDE.md](docs/STAFF-GUIDE.md): correct and delete data safely with DBeaver or pgAdmin.
+- [docs/ADMIN.md](docs/ADMIN.md): backups and restore, monthly partitions, passwords and updates.
+
 ## Run everything with Docker Compose
 
 `docker-compose.yml` starts PostgreSQL 17 with the version 4 schema and the API in one command. It needs only Docker with Docker Compose. Run the steps below from `backend/`.
@@ -62,9 +68,10 @@ The owner `postgres` stays the only role that can change the schema or run `ensu
 - `docker compose down` stops and removes the containers but keeps the database data.
 - `docker compose down -v` also deletes the data volume. The next `up` installs the schema and the roles again into an empty database.
 
-The schema and the roles are installed only when the data volume is empty, so a new schema file in `db/init/` has no effect on an existing database. Changed passwords in `.env` also take effect only on a new volume; to apply them, or the grants, to an existing database, run the roles script again (it is safe to repeat), then restart the API:
+The schema and the roles are installed only when the data volume is empty, so a new schema file in `db/init/` has no effect on an existing database. Changed passwords in `.env` also take effect only on a new volume; to apply them, or the grants, to an existing database, recreate the containers so they read the new `.env`, run the roles script again (it is safe to repeat), then restart the API:
 
 ```sh
+docker compose up -d
 docker compose exec db /docker-entrypoint-initdb.d/zz-roles.sh
 docker compose restart api
 ```
