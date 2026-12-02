@@ -6,11 +6,15 @@ Python FastAPI backend for Project Prometheus.
 
 `docker-compose.yml` starts PostgreSQL 17 with the version 4 schema and the API in one command. It needs only Docker with Docker Compose. Run the steps below from `backend/`.
 
-1. Copy the example settings and set your own `POSTGRES_PASSWORD` in `.env` (letters, digits, `-` and `_` only, because it is also part of the API's database URL):
+1. Copy the example settings and set your own three passwords in `.env` (letters, digits, `-` and `_` only; the API password is also part of the API's database URL):
 
    ```sh
    cp .env.example .env
    ```
+
+   - `POSTGRES_PASSWORD`: the database owner `postgres`, only for schema changes and partition maintenance.
+   - `API_DB_PASSWORD`: the role `prometheus_api`, which the API uses.
+   - `STAFF_DB_PASSWORD`: the role `prometheus_staff`, for staff corrections in DBeaver or pgAdmin.
 
 2. Place the schema file in `db/init/` (see [db/init/README.md](db/init/README.md)):
 
@@ -25,19 +29,47 @@ Python FastAPI backend for Project Prometheus.
    docker compose up -d --build
    ```
 
-   On the first start the database installs the schema before the API starts; `docker compose logs db` shows the line `Prometheus Redi V4 installation complete`.
+   On the first start the database installs the schema and then creates the two roles before the API starts; `docker compose logs db` shows the line `Prometheus Redi V4 installation complete`, followed by `zz-roles.sh: roles prometheus_api and prometheus_staff are ready`.
 
 4. Check that the API and its database connection work:
 
    - `http://localhost:8000/api/v1/health`
    - `http://localhost:8000/api/v1/db-health`
 
-The API listens on `127.0.0.1:8000` (`API_PORT`) and PostgreSQL on `127.0.0.1:5433` (`DB_PORT`), user `postgres`, database `prometheus_redi`, so a database tool such as DBeaver or pgAdmin on the same machine can connect. Both ports are reachable only from this machine. `PROMETHEUS_ALLOWED_FRONTEND_ORIGINS` in `.env` sets the allowed frontend origins as a JSON list.
+The API listens on `127.0.0.1:8000` (`API_PORT`) and PostgreSQL on `127.0.0.1:5433` (`DB_PORT`), database `prometheus_redi`, so a database tool such as DBeaver or pgAdmin on the same machine can connect. Both ports are reachable only from this machine. `PROMETHEUS_ALLOWED_FRONTEND_ORIGINS` in `.env` sets the allowed frontend origins as a JSON list.
+
+#### Database roles
+
+The API never connects as the owner. `db/init/zz-roles.sh` creates two roles with the grants in `db/init/zz-grants.sql.tpl`; no other role, and no unlisted table, is accessible:
+
+- `prometheus_api` (used by the API): reads the lookup lists, sectors, clubhouses, staff and `members_current`; creates members, attendance entries, phone calls and emergency contacts. It cannot change or delete existing rows, read the archive tables or change the schema.
+- `prometheus_staff` (for DBeaver or pgAdmin): reads the same data and can insert, update and delete members, attendance, phone calls and emergency contacts. It cannot change lookup tables, clubhouses or staff, read the archive tables or change the schema.
+
+Deleted rows are archived automatically. To record who deleted a row and why, set both values in the same transaction as the `DELETE`; without them the archive row is still written, with an empty actor and reason:
+
+```sql
+BEGIN;
+SELECT set_config('prometheus.deleted_by', '<staff_id>', true);
+SELECT set_config('prometheus.deletion_reason', '<reason>', true);
+DELETE FROM public.attendance WHERE attendance_id = '<attendance_id>' AND attendance_date = '<attendance_date>';
+COMMIT;
+```
+
+The owner `postgres` stays the only role that can change the schema or run `ensure_monthly_partitions`.
+
+#### Stopping and reinstalling
 
 - `docker compose down` stops and removes the containers but keeps the database data.
-- `docker compose down -v` also deletes the data volume. The next `up` installs the schema again into an empty database.
+- `docker compose down -v` also deletes the data volume. The next `up` installs the schema and the roles again into an empty database.
 
-The schema is installed only when the data volume is empty, so a new schema file in `db/init/` has no effect on an existing database.
+The schema and the roles are installed only when the data volume is empty, so a new schema file in `db/init/` has no effect on an existing database. Changed passwords in `.env` also take effect only on a new volume; to apply them, or the grants, to an existing database, run the roles script again (it is safe to repeat), then restart the API:
+
+```sh
+docker compose exec db /docker-entrypoint-initdb.d/zz-roles.sh
+docker compose restart api
+```
+
+A database created before the roles existed has no `prometheus_api` role; the same command adds the roles to it.
 
 ## Running locally
 
