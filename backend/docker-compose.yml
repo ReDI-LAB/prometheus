@@ -8,7 +8,12 @@ services:
     image: postgres:17
     environment:
       POSTGRES_DB: prometheus_redi
+      # Owner (superuser): schema changes and partition maintenance only.
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      # Read by db/init/zz-roles.sh to create the prometheus_api and
+      # prometheus_staff roles on the first start.
+      API_DB_PASSWORD: ${API_DB_PASSWORD:?Set API_DB_PASSWORD in .env}
+      STAFF_DB_PASSWORD: ${STAFF_DB_PASSWORD:?Set STAFF_DB_PASSWORD in .env}
     volumes:
       - db_data:/var/lib/postgresql/data
       - ./db/init:/docker-entrypoint-initdb.d:ro
@@ -32,7 +37,8 @@ services:
         condition: service_healthy
     environment:
       PORT: "8000"
-      PROMETHEUS_DATABASE_URL: postgresql+asyncpg://postgres:${POSTGRES_PASSWORD}@db:5432/prometheus_redi
+      # The API connects as the least-privilege role, never as the owner.
+      PROMETHEUS_DATABASE_URL: postgresql+asyncpg://prometheus_api:${API_DB_PASSWORD:?Set API_DB_PASSWORD in .env}@db:5432/prometheus_redi
       # A JSON list, as the backend settings expect.
       PROMETHEUS_ALLOWED_FRONTEND_ORIGINS: ${PROMETHEUS_ALLOWED_FRONTEND_ORIGINS:-["http://localhost:5173"]}
     ports:
