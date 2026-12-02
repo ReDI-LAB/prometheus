@@ -1,0 +1,2 @@
+# Schema files copied in for the Docker Compose setup.
+db/init/*.sql
