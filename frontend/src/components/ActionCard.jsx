@@ -12,7 +12,7 @@
  */
 export default function ActionCard({ title, subtitle, image, icon, onClick }) {
   return (
-    <li className="w-full sm:w-72">
+    <li className="w-[18.75rem] h-80">
       <button
         type="button"
         onClick={onClick}
@@ -29,15 +29,15 @@ export default function ActionCard({ title, subtitle, image, icon, onClick }) {
 
           <div
             aria-hidden="true"
-            className="w-12 h-12 rounded-lg bg-white shadow-md flex items-center justify-center text-[#0B84CF] absolute left-1/2 -bottom-5 -translate-x-1/2"
+            className="w-12 h-12 rounded-lg bg-white shadow-md flex items-center justify-center text-[#0B84CF] p-0.5 absolute left-1/2 -bottom-5 -translate-x-1/2"
           >
-            {icon}
+            <img src={icon} />
           </div>
         </div>
 
         {/* Card Title & Subtitle */}
-        <h2 className="text-lg font-semibold text-black mb-1">{title}</h2>
-        <p className="text-xs text-[#5E5E5F] leading-snug">{subtitle}</p>
+        <h2 className="text-2xl font-semibold text-black mb-1">{title}</h2>
+        <p className="text-sm text-[#5E5E5F] leading-snug">{subtitle}</p>
       </button>
     </li>
   );

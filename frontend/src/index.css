@@ -24,48 +24,48 @@
   --font-sans:
     "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 }
+@layer base {
+  /* 2. Global Page Background, Typography & Contrast */
+  html,
+  body {
+    min-height: 100vh;
+    background-color: var(--color-bg-page);
+    color: var(--color-brand-dark);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
 
-/* 2. Global Page Background, Typography & Contrast */
-html,
-body {
-  min-height: 100vh;
-  background-color: var(--color-bg-page);
-  color: var(--color-brand-dark);
-  font-family: var(--font-sans);
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+  /* 3. Accessible Focus Ring (A11y Standard for keyboard navigation) */
+  :focus-visible {
+    outline: none;
+    box-shadow:
+      0 0 0 2px var(--color-surface),
+      0 0 0 4px var(--color-brand-primary);
+  }
+
+  /* 4. Global Typography Scale (Figma Spec) */
+  h1 {
+    font-size: 4rem; /* 64px - Headline 1 */
+    line-height: 4rem;
+    font-weight: 600;
+    color: var(----color-brand-dark);
+    letter-spacing: -0.02em;
+  }
+
+  h2 {
+    font-size: 1.25rem; /* 20px - Form Header */
+    line-height: 1.75rem;
+    font-weight: 600;
+    color: var(--color-text-primary);
+  }
+
+  p {
+    font-size: 0.875rem; /* 14px - Body Text 6 */
+    line-height: 1.25rem;
+    color: var(--color-text-secondary);
+  }
 }
-
-/* 3. Accessible Focus Ring (A11y Standard for keyboard navigation) */
-:focus-visible {
-  outline: none;
-  box-shadow:
-    0 0 0 2px var(--color-surface),
-    0 0 0 4px var(--color-brand-primary);
-}
-
-/* 4. Global Typography Scale (Figma Spec) */
-h1 {
-  font-size: 2.5rem; /* 24px - Headline 2 */
-  line-height: 4rem;
-  font-weight: 600;
-  color: var(----color-brand-dark);
-  letter-spacing: -0.02em;
-}
-
-h2 {
-  font-size: 1.25rem; /* 20px - Form Header */
-  line-height: 1.75rem;
-  font-weight: 600;
-  color: var(--color-text-primary);
-}
-
-p {
-  font-size: 0.875rem; /* 14px - Body Text 6 */
-  line-height: 1.25rem;
-  color: var(--color-text-secondary);
-}
-
 /* 5. Shared Layout & Surface Utility Classes */
 .app-container {
   max-width: 64rem; /* 1024px */

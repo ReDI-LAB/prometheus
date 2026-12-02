@@ -15,7 +15,7 @@ export default function App() {
   return (
     <div className="min-h-screen flex flex-col">
       {/* Top White Navigation Bar matching Figma Spec */}
-      <header className="bg-white border-b border-gray-200 px-8 py-4 shadow-2xs">
+      <header className="h-20 bg-white border-b border-gray-200 px-32 py-2 shadow-2xs">
         <div className="max-w-6xl mx-auto flex items-center justify-between">
           {/* Left: Organization Logo linking to Home */}
           <Link
@@ -37,6 +37,7 @@ export default function App() {
             style={{
               backgroundColor: "var(--color-bg-tint)",
               color: "var(--color-brand-primary)",
+              boxShadow: "0 2px 4px 0 rgba(0, 0, 0, 0.25)",
             }}
           >
             <svg
