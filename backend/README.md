@@ -2,6 +2,43 @@
 
 Python FastAPI backend for Project Prometheus.
 
+## Run everything with Docker Compose
+
+`docker-compose.yml` starts PostgreSQL 17 with the version 4 schema and the API in one command. It needs only Docker with Docker Compose. Run the steps below from `backend/`.
+
+1. Copy the example settings and set your own `POSTGRES_PASSWORD` in `.env` (letters, digits, `-` and `_` only, because it is also part of the API's database URL):
+
+   ```sh
+   cp .env.example .env
+   ```
+
+2. Place the schema file in `db/init/` (see [db/init/README.md](db/init/README.md)):
+
+   ```sh
+   git fetch origin
+   git show origin/data_architecture:data_architecture/prometheus_redi_schema_V4.sql > db/init/prometheus_redi_schema_V4.sql
+   ```
+
+3. Build and start both services:
+
+   ```sh
+   docker compose up -d --build
+   ```
+
+   On the first start the database installs the schema before the API starts; `docker compose logs db` shows the line `Prometheus Redi V4 installation complete`.
+
+4. Check that the API and its database connection work:
+
+   - `http://localhost:8000/api/v1/health`
+   - `http://localhost:8000/api/v1/db-health`
+
+The API listens on `127.0.0.1:8000` (`API_PORT`) and PostgreSQL on `127.0.0.1:5433` (`DB_PORT`), user `postgres`, database `prometheus_redi`, so a database tool such as DBeaver or pgAdmin on the same machine can connect. Both ports are reachable only from this machine. `PROMETHEUS_ALLOWED_FRONTEND_ORIGINS` in `.env` sets the allowed frontend origins as a JSON list.
+
+- `docker compose down` stops and removes the containers but keeps the database data.
+- `docker compose down -v` also deletes the data volume. The next `up` installs the schema again into an empty database.
+
+The schema is installed only when the data volume is empty, so a new schema file in `db/init/` has no effect on an existing database.
+
 ## Running locally
 
 ### Prerequisites
