@@ -29,6 +29,8 @@ The tables are in the schema `public`. A *schema* is a folder of tables inside t
 - **DBeaver**: open the connection settings, go to "Connection settings" > "Initialization" and remove the tick at "Auto-commit". Or click the "Auto-commit" button in the toolbar so it shows "Manual commit".
 - **pgAdmin**: in the Query Tool, open the small arrow next to the run button and remove the tick at "Auto commit?".
 
+The menu names can differ slightly between versions of DBeaver and pgAdmin.
+
 Even with auto-commit off, always start a change with `BEGIN;` and end it with `COMMIT;`, exactly as in the blocks below. Then you are safe in every program.
 
 ### Run one statement at a time
@@ -40,7 +42,8 @@ A *statement* is one command, ending with a semicolon `;`. Run the blocks below 
 
 ## 2. The golden rules
 
-> [!IMPORTANT]
+> **Important rules**
+>
 > 1. **Never change** `member_code`, `is_member` or `is_active`. The database calculates them. `sector` comes from the postal code: to change a sector, change the postal code.
 > 2. For `attendance` and `phone_calls`, **always** use the id **and** the date in `WHERE`. Example: `WHERE attendance_id = '...' AND attendance_date = '...'`.
 > 3. **One change at a time.** One `BEGIN`, one change, one `COMMIT`.
@@ -49,7 +52,7 @@ A *statement* is one command, ending with a semicolon `;`. Run the blocks below 
 
 ## 3. Undo a change: ROLLBACK
 
-As long as you have not run `COMMIT;`, you can undo everything since `BEGIN;`:
+The steps between `BEGIN;` and `COMMIT;` are called a *transaction*: they are saved only when you run `COMMIT;`. As long as you have not run `COMMIT;`, you can undo everything since `BEGIN;`:
 
 ```sql
 ROLLBACK;
@@ -124,6 +127,8 @@ ORDER BY sort_order;
 
 In every block: replace the `REPLACE_` values, keep the single quotes `'...'`, and run the statements one by one.
 
+Write dates as year-month-day, for example `2026-12-03` for 3 December 2026. Do not write `03.12.2026`: the database may read it as 12 March 2026 and save the wrong date.
+
 ### Correct a member's postal code
 
 The new postal code must be in the list of known postal codes. Check it first; this must show one row:
@@ -156,7 +161,7 @@ Other member fields work the same way, for example `phone`, `email`, `street_add
 
 ### Record that a member has left
 
-Set the leave date instead of deleting the member. Their history stays complete. The date has the form `YYYY-MM-DD` and cannot be before the join date.
+Set the leave date instead of deleting the member. Their history stays complete. The date has the form `YYYY-MM-DD`, for example `2026-12-03`; `03.12.2026` does not work. It cannot be before the join date.
 
 ```sql
 BEGIN;
@@ -217,7 +222,8 @@ COMMIT;
 
 Every deleted row is copied into an archive table automatically. The archive also stores **who** deleted it and **why**, but only if you say so first, in the same transaction, with two `set_config` lines.
 
-> [!CAUTION]
+> **Warning: always say who and why**
+>
 > **If you forget the two `set_config` lines, the delete still works, but the archive does not record who deleted the row or why.** Always run them first, after `BEGIN;` and before `DELETE`.
 >
 > The archive records the staff id you type in, not who really sat at the computer: all staff share the same database login. Use your own staff id and a true reason. The record is only as honest as the person who wrote it.
@@ -236,6 +242,10 @@ SELECT set_config('prometheus.deletion_reason', 'REPLACE_REASON', true);
 -- 2. Check: this must show your staff id and your reason.
 SELECT current_setting('prometheus.deleted_by') AS deleted_by,
        current_setting('prometheus.deletion_reason') AS deletion_reason;
+
+-- STOP if deleted_by or deletion_reason is empty, or if you see an error
+-- (for example "unrecognized configuration parameter"). Then run ROLLBACK;
+-- and start again from BEGIN; with both set_config lines.
 
 -- 3. Delete exactly one visit.
 DELETE FROM public.attendance
@@ -262,6 +272,10 @@ SELECT set_config('prometheus.deletion_reason', 'REPLACE_REASON', true);
 
 SELECT current_setting('prometheus.deleted_by') AS deleted_by,
        current_setting('prometheus.deletion_reason') AS deletion_reason;
+
+-- STOP if deleted_by or deletion_reason is empty, or if you see an error
+-- (for example "unrecognized configuration parameter"). Then run ROLLBACK;
+-- and start again from BEGIN; with both set_config lines.
 
 DELETE FROM public.phone_calls
 WHERE call_id = 'REPLACE_CALL_ID'
@@ -309,6 +323,10 @@ SELECT set_config('prometheus.deletion_reason', 'REPLACE_REASON', true);
 SELECT current_setting('prometheus.deleted_by') AS deleted_by,
        current_setting('prometheus.deletion_reason') AS deletion_reason;
 
+-- STOP if deleted_by or deletion_reason is empty, or if you see an error
+-- (for example "unrecognized configuration parameter"). Then run ROLLBACK;
+-- and start again from BEGIN; with both set_config lines.
+
 DELETE FROM public.members
 WHERE member_id = 'REPLACE_MEMBER_ID';
 -- Check: 1 row deleted. If not: ROLLBACK;
@@ -316,7 +334,7 @@ WHERE member_id = 'REPLACE_MEMBER_ID';
 COMMIT;
 ```
 
-If the `DELETE` fails with a message like `violates foreign key constraint ... on table "attendance"`, the member still has visits, calls or cash transactions. Run `ROLLBACK;`.
+If the `DELETE` fails with a message like `violates foreign key constraint ... on table "attendance"`, the member still has visits, calls or cash transactions. It means other data still points to this member. Run `ROLLBACK;`.
 
 ## 7. What you cannot change
 

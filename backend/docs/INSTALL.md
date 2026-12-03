@@ -89,7 +89,8 @@ Replace each `change-me...` with a new password:
 
 Leave the other lines as they are. Save the file and close the editor.
 
-> [!NOTE]
+> **Note**
+>
 > The file must be called exactly `.env`, not `.env.txt`. Opening it with the commands above avoids this. Never share this file or put it on the internet.
 
 ## Step 6: Start Prometheus
@@ -190,7 +191,8 @@ If Docker Desktop starts when you sign in (step 1), Prometheus starts by itself,
 
 ## Starting over (deletes all data)
 
-> [!CAUTION]
+> **Careful: this deletes all data**
+>
 > The next command **deletes the whole database: all members, visits and phone calls, for ever.** Make a backup first (see [ADMIN.md](ADMIN.md)) if there is anything you want to keep.
 
 ```sh

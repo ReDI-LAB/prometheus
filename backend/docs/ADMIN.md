@@ -40,7 +40,8 @@ This writes `backup.sql` into the `backend` folder. Then:
 2. Copy it to a safe place outside this computer, for example an encrypted USB stick.
 3. Check that the file is not empty: it should be at least several hundred kilobytes.
 
-> [!WARNING]
+> **Warning: personal data**
+>
 > A backup contains every member's personal data. Store it like a paper file with personal data: locked away, and never in email, chat or git.
 
 ### Test a backup
@@ -80,7 +81,8 @@ A backup you have never restored may not work. Test it now and then on a separat
    docker compose -p prometheus-restore-test down -v
    ```
 
-> [!CAUTION]
+> **Careful: this can delete your real data**
+>
 > In step 4, double-check that `-p prometheus-restore-test` is in the command. `docker compose down -v` **without** it deletes your **real** database.
 
 ### Restore a backup
