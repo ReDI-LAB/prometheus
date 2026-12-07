@@ -11,7 +11,7 @@ export default function FormButton({
   className = "",
 }) {
   const baseStyles =
-    "px-7 py-2.5 text-base font-medium rounded-lg transition-all cursor-pointer focus:outline-none";
+    "w-[22.5rem] h-[3.125rem] mb-[0.625rem] px-[0.625rem] text-xl font-medium rounded-lg transition-all cursor-pointer focus:outline-none";
 
   const variants = {
     primary:

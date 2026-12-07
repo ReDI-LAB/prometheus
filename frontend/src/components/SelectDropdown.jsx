@@ -28,7 +28,7 @@ export default function SelectDropdown({
   return (
     <div className="flex flex-col gap-1.5 w-full">
       {label && (
-        <label htmlFor={id} className="text-sm font-medium text-black">
+        <label htmlFor={id} className="text-xl font-medium text-black">
           {label}
           {required && (
             <span
@@ -47,7 +47,7 @@ export default function SelectDropdown({
           value={value}
           onChange={onChange}
           required={required}
-          className={`h-11 w-full appearance-none rounded-md border border-gray-500 bg-white px-3.5 py-2 pr-9 text-base transition-colors focus:border-[#0B84CF] focus:ring-2 focus:ring-[#0B84CF]/25 focus:outline-none ${
+          className={`h-[3.125rem] w-full appearance-none rounded-md border border-gray-500 bg-white px-3.5 py-2 pr-9 text-xl transition-colors focus:border-[#0B84CF] focus:ring-2 focus:ring-[#0B84CF]/25 focus:outline-none ${
             value === "" ? "text-[#B8BBBD]" : "text-black"
           }`}
         >
@@ -72,16 +72,28 @@ export default function SelectDropdown({
             type="button"
             onClick={onClear}
             aria-label={`${label || "Auswahl"} zurücksetzen`}
-            className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-500 hover:text-black text-xs p-1 cursor-pointer"
+            className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-500 hover:text-black text-xl p-1 cursor-pointer"
           >
             ✕
           </button>
         ) : (
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-gray-600 text-xs"
+            className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-gray-600 text-xl"
           >
-            ▾
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 20 20"
+              fill="currentColor"
+              aria-hidden="true"
+              className="w-8 h-8 text-black pointer-events-none"
+            >
+              <path
+                fillRule="evenodd"
+                d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z"
+                clipRule="evenodd"
+              />
+            </svg>
           </span>
         )}
       </div>

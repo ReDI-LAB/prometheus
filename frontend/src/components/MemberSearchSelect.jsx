@@ -2,7 +2,6 @@ import { useState, useRef, useEffect } from "react";
 
 /**
  * MemberSearchSelect Component
- * Searchable member combobox matching Sahu's Figma Hi-Fi dropdown list.
  */
 export default function MemberSearchSelect({
   label = "Mitglied",
@@ -78,7 +77,7 @@ export default function MemberSearchSelect({
 
   return (
     <div ref={containerRef} className="relative flex flex-col gap-1.5 w-full">
-      <label htmlFor={id} className="text-sm font-medium text-black">
+      <label htmlFor={id} className="text-xl font-medium text-black">
         {label}
         {required && (
           <span className="text-[#B71D1D] font-bold ml-0.5" aria-hidden="true">
@@ -97,14 +96,14 @@ export default function MemberSearchSelect({
           placeholder={placeholder}
           required={required && !selectedMember}
           autoComplete="off"
-          className="h-11 w-full rounded-md border border-gray-500 px-3.5 py-2 pr-9 text-base text-black placeholder-[#B8BBBD] bg-white transition-colors focus:border-[#0B84CF] focus:ring-2 focus:ring-[#0B84CF]/25 focus:outline-none cursor-pointer"
+          className="h-[3.125rem] w-full rounded-md border border-gray-500 px-3.5 py-2 pr-9 text-xl text-black placeholder-[#B8BBBD] bg-white transition-colors focus:border-[#0B84CF] focus:ring-2 focus:ring-[#0B84CF]/25 focus:outline-none cursor-pointer"
         />
         <svg
           xmlns="http://www.w3.org/2000/svg"
           viewBox="0 0 20 20"
           fill="currentColor"
           aria-hidden="true"
-          className="w-4 h-4 text-black absolute right-3.5 top-3.5 pointer-events-none"
+          className="w-8 h-8 text-black absolute right-3.5 top-2.5 pointer-events-none"
         >
           <path
             fillRule="evenodd"

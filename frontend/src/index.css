@@ -68,21 +68,24 @@
 }
 /* 5. Shared Layout & Surface Utility Classes */
 .app-container {
-  max-width: 64rem; /* 1024px */
+  width: 56.875rem; /* 910px */
+  height: auto;
   margin-left: auto;
   margin-right: auto;
-  padding-left: 1.5rem;
-  padding-right: 1.5rem;
+  padding-left: 2.5rem;
+  padding-right: 2.5rem;
+  padding-top: 1.563rem;
 }
 
 /* Outer white card shell matching Figma form containers */
 .app-card {
   position: relative;
-  max-width: 48rem; /* 768px */
+  width: 51.875rem; /* 830px */
+  height: auto;
   margin-left: auto;
   margin-right: auto;
   background-color: var(--color-surface);
-  border-radius: 0.75rem;
+  border-radius: 0.625rem;
   box-shadow:
     0 4px 12px -2px rgba(0, 0, 0, 0.08),
     0 2px 4px -2px rgba(0, 0, 0, 0.04);
@@ -90,24 +93,27 @@
 
 /* Dark blue form header bar (#05619A) */
 .app-card-header {
+  height: 3.438rem;
   background-color: var(--color-brand-dark);
   color: var(--color-surface);
-  padding: 1rem 1.75rem;
-  border-radius: 0.75rem 0.75rem 0 0;
+  padding: 0.938rem 2.5rem;
+  border-radius: 0.625rem 0.625rem 0 0;
 }
 
 .app-card-header h2 {
   color: var(--color-surface);
-  font-size: 1.25rem;
+  font-size: 1.5rem;
   font-weight: 600;
 }
 
 /* Inner bordered form container inside the white card */
 .app-form-box {
   border: 1px solid #d1d5db;
-  border-radius: 0.5rem;
-  padding: 1.75rem;
-  background-color: var(--color-surface);
+  border-radius: 0.625rem;
+  padding: 0.875rem 1.688rem;
+  background-color: var(--color-surface); /* Push down below the dark blue header bar */
+  margin-bottom: 4.625rem; /* Push down below the dark blue header bar */
+  margin-top: -0.75rem; /* Push down below the dark blue header bar */
 }
 
 /* Light blue section legend bar (Persönliche Daten / Kontaktdaten / ClubHaus) */
@@ -124,12 +130,13 @@
 
 /* Global Form Inputs, Selects & Textareas */
 .app-input {
-  width: 100%;
+  width: 22.5rem; /* 360px */
+  height: 3.5rem; /* 56px */
   border-radius: 0.375rem;
   border: 1px solid #6b7280;
   background-color: var(--color-surface);
-  padding: 0.625rem 0.875rem;
-  font-size: 1rem; /* 16px - Input Text 2 */
+  padding: 0.625rem 0;
+  font-size: 1.25rem; /* 20px - Input Text 2 */
   font-weight: 500;
   color: var(--color-text-primary);
   transition:

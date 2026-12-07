@@ -243,7 +243,7 @@ export default function PhoneLogPage() {
           {/* Date header section with calendar overlay trigger */}
           <section aria-label="Datumsangabe" className="mb-5">
             <div className="flex items-center gap-2">
-              <span className="text-base font-medium text-black">
+              <span className="text-xl font-medium text-black">
                 {formatDisplayDate(date)}
               </span>
               <button
@@ -301,7 +301,7 @@ export default function PhoneLogPage() {
               required
             />
 
-            <fieldset className="grid grid-cols-1 sm:grid-cols-2 gap-4 border-0 p-0 m-0">
+            <fieldset className="grid grid-cols-1 sm:grid-cols-2 gap-[3.125rem] border-0 p-0 mb-[1.25rem]">
               <legend className="sr-only">Gesprächsdetails</legend>
 
               <SelectDropdown
@@ -350,7 +350,7 @@ export default function PhoneLogPage() {
             <div className="flex flex-col gap-1.5 w-full">
               <label
                 htmlFor="phonelog-note"
-                className="text-sm font-medium text-black"
+                className="text-xl font-medium text-black"
               >
                 Anmerkung
               </label>
@@ -366,7 +366,7 @@ export default function PhoneLogPage() {
               />
             </div>
 
-            <div className="grid grid-cols-2 gap-4 pt-3">
+            <div className="grid grid-cols-2 gap-[3.125rem] pt-3">
               <FormButton
                 type="button"
                 variant="secondary"
@@ -389,11 +389,12 @@ export default function PhoneLogPage() {
 
         {/* Floating "Rückgängig" Pill Toast after clicking Abbrechen */}
         {undoSnapshot && (
-          <div className="flex justify-center mt-5">
+          <div className="flex justify-center mt-[-3.1rem]">
             <div
               role="status"
               aria-live="polite"
-              className="inline-flex items-center gap-3 bg-white border border-gray-300 shadow-md rounded-md px-4 py-2 text-sm font-semibold text-black"
+              className="inline-flex items-center gap-3 bg-white border border-gray-300 shadow-md rounded-md w-[11.563rem] h-[3.125rem] px-4 py-2 text-xl font-semibold text-black"
+              
             >
               <button
                 type="button"
@@ -406,7 +407,7 @@ export default function PhoneLogPage() {
                 type="button"
                 onClick={() => setUndoSnapshot(null)}
                 aria-label="Hinweis schließen"
-                className="text-gray-600 hover:text-black cursor-pointer text-xs"
+                className="text-gray-600 hover:text-black cursor-pointer text-xl"
               >
                 ✕
               </button>

@@ -24,6 +24,40 @@ function getPreviousBusinessDay() {
   return lastWorkday.toISOString().split("T")[0];
 }
 
+const TIME_24H_REGEX = /^([01]\d|2[0-3]):([0-5]\d)$/;
+
+/**
+ * Formats raw digits into HH:MM (e.g., "0930" -> "09:30").
+ * Allows deleting across the colon smoothly.
+ *
+ * @param {string} rawValue - Raw user input
+ * @param {string} previousValue - Previous formatted state
+ * @returns {string} Masked HH:MM string
+ */
+function formatTimeInput(rawValue, previousValue = "") {
+  const digits = rawValue.replace(/\D/g, "").slice(0, 4);
+
+  if (digits.length <= 2) {
+    // Keep trailing colon only when typing forward past 2 digits
+    if (digits.length === 2 && previousValue.length < rawValue.length) {
+      return `${digits}:`;
+    }
+    return digits;
+  }
+
+  return `${digits.slice(0, 2)}:${digits.slice(2)}`;
+}
+
+/**
+ * Checks whether a string is a valid 24-hour time (00:00 - 23:59).
+ *
+ * @param {string} value - Time string
+ * @returns {boolean} True if valid HH:MM
+ */
+function isValid24HourTime(value) {
+  return TIME_24H_REGEX.test(value);
+}
+
 /**
  * Calculates human-readable duration in hours and minutes.
  *
@@ -32,7 +66,9 @@ function getPreviousBusinessDay() {
  * @returns {string} Formatted duration string in German units
  */
 function calculateDuration(arrival, departure) {
-  if (!arrival || !departure) return "0 Std. 0 Min.";
+  if (!isValid24HourTime(arrival) || !isValid24HourTime(departure)) {
+    return "0 Std. 0 Min.";
+  }
 
   const [aH, aM] = arrival.split(":").map(Number);
   const [dH, dM] = departure.split(":").map(Number);
@@ -62,8 +98,14 @@ export default function BabPage() {
   // --- Form Input States ---
   const [date, setDate] = useState(getPreviousBusinessDay);
   const [isEditingDate, setIsEditingDate] = useState(false);
-  const [arrival, setArrival] = useState("09:00");
-  const [departure, setDeparture] = useState("14:00");
+  const [arrival, setArrival] = useState("");
+  const [departure, setDeparture] = useState("");
+  const isArrivalComplete = arrival.length === 5;
+  const isArrivalValid = isValid24HourTime(arrival);
+  const isDepartureComplete = departure.length === 5;
+  const isDepartureValid = isValid24HourTime(departure);
+  const isDepartureBeforeArrival =
+    isArrivalValid && isDepartureValid && departure <= arrival;
   const [note, setNote] = useState("");
   const [selectedMember, setSelectedMember] = useState(null);
   const [monthlyVisits, setMonthlyVisits] = useState(null);
@@ -77,7 +119,6 @@ export default function BabPage() {
 
   // --- UI Feedback & Submission States ---
   const [showConfirmation, setShowConfirmation] = useState(false);
-  const [saveSuccess, setSaveSuccess] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -105,6 +146,17 @@ export default function BabPage() {
       isMounted = false;
     };
   }, [selectedMember, date]);
+
+  // Automatically dismiss the Undo banner after 10 seconds
+  useEffect(() => {
+    if (!undoSnapshot) return;
+
+    const timer = setTimeout(() => {
+      setUndoSnapshot(null);
+    }, 10000);
+
+    return () => clearTimeout(timer);
+  }, [undoSnapshot]);
 
   // Derived calculations: live duration, membership status (M vs. MO), and monthly counter
   const totalHours = calculateDuration(arrival, departure);
@@ -168,8 +220,8 @@ export default function BabPage() {
     setMonthlyVisits(null);
     setStatusOverride(null);
     setIsEditingStatus(false);
-    setArrival("09:00");
-    setDeparture("14:00");
+    setArrival("");
+    setDeparture("");
     setNote("");
     setErrorMessage("");
   }
@@ -202,7 +254,14 @@ export default function BabPage() {
       return;
     }
 
-    if (arrival && departure && departure <= arrival) {
+    if (!isValid24HourTime(arrival) || !isValid24HourTime(departure)) {
+      setErrorMessage(
+        "Bitte geben Sie gültige Uhrzeiten im Format HH:MM (00:00 – 23:59) ein.",
+      );
+      return;
+    }
+
+    if (departure <= arrival) {
       setErrorMessage("Die Abgangszeit muss nach der Ankunftszeit liegen.");
       return;
     }
@@ -231,7 +290,6 @@ export default function BabPage() {
         note,
       });
 
-      setSaveSuccess(true);
       setUndoSnapshot(null);
       setSelectedMember(null);
       setMonthlyVisits(null);
@@ -239,9 +297,7 @@ export default function BabPage() {
       setIsEditingStatus(false);
       setNote("");
 
-      setTimeout(() => {
-        setSaveSuccess(false);
-      }, 3000);
+      setTimeout(() => {}, 3000);
     } catch (error) {
       setErrorMessage(error.message);
     } finally {
@@ -293,7 +349,7 @@ export default function BabPage() {
           {/* Date header section with calendar overlay trigger */}
           <section aria-label="Datumsangabe" className="mb-5">
             <div className="flex items-center gap-2">
-              <span className="text-base font-medium text-black">
+              <span className="text-xl font-medium text-black">
                 {formatDisplayDate(date)}
               </span>
               <button
@@ -354,47 +410,73 @@ export default function BabPage() {
               required
             />
 
-            <fieldset className="grid grid-cols-1 sm:grid-cols-2 gap-4 border-0 p-0 m-0">
+            <fieldset className="grid grid-cols-1 sm:grid-cols-2 gap-[3.125rem] border-0 p-0 mb-[1.25rem]">
               <legend className="sr-only">Anwesenheitszeiten</legend>
 
               <InputField
                 id="arrival"
                 label="Ankunft"
-                type="time"
+                type="text"
+                inputMode="numeric"
+                placeholder="09:00"
+                maxLength={5}
                 required
                 value={arrival}
                 onChange={(e) => {
-                  const newArrival = e.target.value;
-                  setArrival(newArrival);
-                  if (departure && departure <= newArrival) {
+                  const formatted = formatTimeInput(e.target.value, arrival);
+                  setArrival(formatted);
+                  if (!isValid24HourTime(formatted)) {
+                    setDeparture("");
+                  } else if (
+                    isValid24HourTime(departure) &&
+                    departure <= formatted
+                  ) {
                     setDeparture("");
                   }
                 }}
               />
+
               <InputField
                 id="departure"
                 label="Abgang"
-                type="time"
+                type="text"
+                inputMode="numeric"
+                placeholder="14:00"
+                maxLength={5}
                 required
+                disabled={!isArrivalValid}
                 value={departure}
-                min={arrival}
-                onChange={(e) => setDeparture(e.target.value)}
+                onChange={(e) => {
+                  const formatted = formatTimeInput(e.target.value, departure);
+                  setDeparture(formatted);
+                }}
               />
             </fieldset>
 
-            {arrival && departure && departure <= arrival && (
+            {(isArrivalComplete && !isArrivalValid) ||
+            (isDepartureComplete && !isDepartureValid) ? (
               <p
-                className="text-xs text-[#B71D1D] font-medium -mt-2"
+                className="text-sm text-[#B71D1D] font-medium -mt-2"
+                role="alert"
+              >
+                Bitte geben Sie eine gültige Uhrzeit im 24-Stunden-Format ein
+                (00:00 – 23:59).
+              </p>
+            ) : null}
+
+            {isDepartureBeforeArrival && (
+              <p
+                className="text-sm text-[#B71D1D] font-medium -mt-2"
                 role="alert"
               >
                 Hinweis: Die Abgangszeit muss nach der Ankunftszeit liegen.
               </p>
             )}
 
-            <dl className="space-y-2.5 pt-1 text-sm" aria-live="polite">
+            <dl className="space-y-2.5 pt-1 text-xl" aria-live="polite">
               <div className="flex items-baseline gap-1.5 text-[#5E5E5F]">
                 <dt>Gesamtdauer:</dt>
-                <dd className="font-semibold text-black">
+                <dd className="text-[#5E5E5F]">
                   <output htmlFor="arrival departure">{totalHours}</output>
                 </dd>
               </div>
@@ -403,7 +485,7 @@ export default function BabPage() {
                 <div className="flex items-center gap-1.5">
                   <dt>Status:</dt>
                   {!isEditingStatus && (
-                    <dd className="font-semibold text-black inline-flex items-center gap-1.5">
+                    <dd className="text-[#5E5E5F] inline-flex items-center gap-1.5">
                       <span>{formattedStatusLabel}</span>
                       <button
                         type="button"
@@ -445,7 +527,7 @@ export default function BabPage() {
                       }}
                       autoFocus
                       maxLength={10}
-                      className="h-9 w-full rounded-md border-2 border-[#0B84CF] px-3 text-sm font-semibold text-black bg-white focus:outline-none"
+                      className="h-[3.125rem] w-full rounded-xs border-[#0B84CF] px-3 text-xl text-black bg-white focus:outline-none"
                     />
                   </div>
                 )}
@@ -453,16 +535,14 @@ export default function BabPage() {
 
               <div className="flex items-baseline gap-1.5 text-[#5E5E5F]">
                 <dt>Anwesenheiten:</dt>
-                <dd className="font-semibold text-black">
-                  {attendanceMonthly}
-                </dd>
+                <dd className="text-[#5E5E5F]">{attendanceMonthly}</dd>
               </div>
             </dl>
 
             <div className="flex flex-col gap-1.5 w-full">
               <label
                 htmlFor="bab-note"
-                className="text-sm font-medium text-black"
+                className="text-xl font-medium text-black"
               >
                 Anmerkung
               </label>
@@ -474,11 +554,11 @@ export default function BabPage() {
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
                 placeholder="Bei Bedarf eine Anmerkung hinzufügen (max. 500 Zeichen)"
-                className="w-full rounded-md border border-gray-500 p-3 text-base text-black placeholder-[#B8BBBD] bg-white focus:border-[#0B84CF] focus:ring-2 focus:ring-[#0B84CF]/25 focus:outline-none"
+                className="w-full rounded-md border border-gray-500 p-3 text-xl text-black placeholder-[#B8BBBD] bg-white focus:border-[#0B84CF] focus:ring-2 focus:ring-[#0B84CF]/25 focus:outline-none"
               />
             </div>
 
-            <div className="grid grid-cols-2 gap-4 pt-3">
+            <div className="grid grid-cols-2 gap-[3.125rem] pt-3">
               <FormButton
                 type="button"
                 variant="secondary"
@@ -501,11 +581,11 @@ export default function BabPage() {
 
         {/* Floating "Rückgängig" Pill Toast after clicking Abbrechen */}
         {undoSnapshot && (
-          <div className="flex justify-center mt-5">
+          <div className="flex justify-center mt-[-3.1rem]">
             <div
               role="status"
               aria-live="polite"
-              className="inline-flex items-center gap-3 bg-white border border-gray-300 shadow-md rounded-md px-4 py-2 text-sm font-semibold text-black"
+              className="inline-flex items-center gap-3 bg-white border border-gray-300 shadow-md rounded-md w-[11.563rem] h-[3.125rem] px-4 py-2 text-xl font-semibold text-black"
             >
               <button
                 type="button"
@@ -518,7 +598,7 @@ export default function BabPage() {
                 type="button"
                 onClick={() => setUndoSnapshot(null)}
                 aria-label="Hinweis schließen"
-                className="text-gray-600 hover:text-black cursor-pointer text-xs"
+                className="text-gray-600 hover:text-black cursor-pointer text-xl"
               >
                 ✕
               </button>
@@ -526,34 +606,6 @@ export default function BabPage() {
           </div>
         )}
       </div>
-
-      {/* Figma Success Overlay Card */}
-      {saveSuccess && (
-        <div className="fixed inset-0 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4 z-50">
-          <div
-            role="status"
-            aria-live="polite"
-            className="bg-white rounded-xl shadow-xl px-10 py-8 text-center max-w-sm w-full"
-          >
-            <div className="w-12 h-12 rounded-full bg-[#0E8B06] text-white flex items-center justify-center mx-auto mb-3">
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="3"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                className="w-6 h-6"
-              >
-                <polyline points="20 6 9 17 4 12" />
-              </svg>
-            </div>
-            <h3 className="text-xl font-bold text-[#0E8B06] mb-1">Super!</h3>
-            <p className="text-sm text-black">Daten erfolgreich gespeichert.</p>
-          </div>
-        </div>
-      )}
 
       <ConfirmationCard
         isOpen={showConfirmation}

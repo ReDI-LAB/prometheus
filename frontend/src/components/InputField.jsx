@@ -31,6 +31,7 @@ export default function InputField({
   required = false,
   readOnly = false,
   onlyLetters = false,
+  disabled = false,
   onlyNumbers = false,
   maxLength,
   min,
@@ -60,12 +61,13 @@ export default function InputField({
     });
   }
 
-  const showClearButton = typeof onClear === "function" && Boolean(value);
+  const showClearButton =
+    typeof onClear === "function" && Boolean(value) && !disabled && !readOnly;
 
   return (
     <div className="flex flex-col gap-1.5 w-full">
       {label && (
-        <label htmlFor={id} className="text-sm font-medium text-black">
+        <label htmlFor={id} className="text-xl font-medium text-black">
           {label}
           {required && (
             <span
@@ -78,7 +80,7 @@ export default function InputField({
         </label>
       )}
 
-      <div className="relative">
+      <div className="relative ">
         <input
           id={id}
           type={type}
@@ -87,14 +89,21 @@ export default function InputField({
           placeholder={placeholder}
           required={required}
           readOnly={readOnly}
+          disabled={disabled}
           maxLength={maxLength}
           min={min}
           autoComplete={autoComplete}
           autoCapitalize={autoCapitalize}
           spellCheck={spellCheck}
-          className={`h-11 w-full rounded-md border border-gray-500 px-3.5 py-2 text-base text-black placeholder-[#B8BBBD] transition-colors focus:border-[#0B84CF] focus:ring-2 focus:ring-[#0B84CF]/25 focus:outline-none ${
+          className={`h-[3.125rem] w-full rounded-md border border-gray-500 px-2.5 text-xl text-black placeholder-[#B8BBBD] transition-colors focus:border-[#0B84CF] focus:ring-2 focus:ring-[#0B84CF]/25 focus:outline-none ${
             showClearButton ? "pr-9" : ""
-          } ${readOnly ? "bg-gray-50 cursor-default" : "bg-white"}`}
+          } ${
+            disabled
+              ? "bg-gray-100 border-gray-300 text-gray-400 cursor-not-allowed"
+              : readOnly
+                ? "bg-gray-50 cursor-default"
+                : "bg-white"
+          }`}
         />
 
         {showClearButton && (
@@ -102,7 +111,7 @@ export default function InputField({
             type="button"
             onClick={onClear}
             aria-label={`${label || "Feld"} löschen`}
-            className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-500 hover:text-black text-xs p-1 cursor-pointer"
+            className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-500 hover:text-black text-xl p-1 cursor-pointer"
           >
             ✕
           </button>
