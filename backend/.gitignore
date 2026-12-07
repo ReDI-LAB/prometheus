@@ -1,8 +1,0 @@
-# Schema files copied in for the Docker Compose setup.
-db/init/*.sql
-
-# The filled-in first-run data (real names); only the .example is tracked.
-db/bootstrap/first-run.sql
-
-# Database backups contain personal data; never commit them.
-backup*.sql
