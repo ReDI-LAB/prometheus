@@ -1,3 +1,0 @@
-# Shell scripts run inside the Linux database container and break with
-# Windows (CRLF) line endings, so always check them out with LF.
-*.sh text eol=lf
