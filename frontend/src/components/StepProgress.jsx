@@ -37,7 +37,7 @@ export default function StepProgress({
               >
                 {/* Step circle indicator */}
                 <span
-                  className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-semibold transition-colors ${
+                  className={`w-[2.125rem] h-[2.125rem] rounded-full flex items-center justify-center text-xl font-semibold transition-colors ${
                     isActive
                       ? "border-2 border-[#0E8B06] text-[#0E8B06] bg-white"
                       : "border border-[#84888B] text-[#84888B] bg-white"
@@ -48,7 +48,7 @@ export default function StepProgress({
 
                 {/* Step text label */}
                 <span
-                  className={`text-xs sm:text-sm whitespace-nowrap transition-colors ${
+                  className={`text-2xl sm:text-lg whitespace-nowrap transition-colors ${
                     isActive
                       ? "text-[#0E8B06] font-semibold"
                       : "text-[#84888B] font-medium"

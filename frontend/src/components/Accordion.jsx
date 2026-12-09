@@ -11,7 +11,7 @@ export default function Accordion({ title, defaultOpen = false, children }) {
         aria-expanded={isOpen}
         aria-controls={contentId}
         onClick={() => setIsOpen((prev) => !prev)}
-        className="inline-flex items-center gap-2 py-1.5 text-sm font-semibold text-black hover:text-[#0B84CF] cursor-pointer transition-colors"
+        className="inline-flex items-center gap-2 py-1.5 text-xl font-semibold text-black hover:text-[#0B84CF] cursor-pointer transition-colors"
       >
         <span>{title}</span>
         <svg
@@ -19,7 +19,7 @@ export default function Accordion({ title, defaultOpen = false, children }) {
           viewBox="0 0 20 20"
           fill="currentColor"
           aria-hidden="true"
-          className={`w-4 h-4 transition-transform duration-200 ${
+          className={`w-8 h-8 transition-transform duration-200 ${
             isOpen ? "rotate-180" : "rotate-0"
           }`}
         >

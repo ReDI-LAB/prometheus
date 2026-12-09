@@ -16,7 +16,6 @@
  * @param {boolean} [props.onlyNumbers] - Restricts input to digits (0-9)
  * @param {number} [props.maxLength] - Maximum character length
  * @param {string} [props.min] - Minimum value (for time/number/date inputs)
- * @param {string} [props.autoComplete] - HTML autocomplete attribute
  * @param {string} [props.autoCapitalize] - HTML autocapitalize attribute
  * @param {boolean} [props.spellCheck] - HTML spellcheck attribute
  */
@@ -35,7 +34,6 @@ export default function InputField({
   onlyNumbers = false,
   maxLength,
   min,
-  autoComplete,
   autoCapitalize,
   spellCheck,
 }) {
@@ -80,9 +78,10 @@ export default function InputField({
         </label>
       )}
 
-      <div className="relative ">
+      <div className="relative">
         <input
           id={id}
+          name={id}
           type={type}
           value={value}
           onChange={handleFilteredChange}
@@ -92,7 +91,7 @@ export default function InputField({
           disabled={disabled}
           maxLength={maxLength}
           min={min}
-          autoComplete={autoComplete}
+          autoComplete="off"
           autoCapitalize={autoCapitalize}
           spellCheck={spellCheck}
           className={`h-[3.125rem] w-full rounded-md border border-gray-500 px-2.5 text-xl text-black placeholder-[#B8BBBD] transition-colors focus:border-[#0B84CF] focus:ring-2 focus:ring-[#0B84CF]/25 focus:outline-none ${
