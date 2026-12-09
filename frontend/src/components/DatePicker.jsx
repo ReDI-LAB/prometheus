@@ -87,7 +87,7 @@ export function CalendarPopover({ value, onApply, onCancel }) {
 
   return (
     <div
-      className="absolute inset-0 bg-black/25 rounded-xl flex items-start justify-start pt-[12.5%] pl-[5%] z-50"
+      className="absolute inset-0 bg-black/25 rounded-xl flex items-start justify-start pt-[17%] pl-[7%] z-50"
       onClick={onCancel}
     >
       <div
@@ -95,7 +95,7 @@ export function CalendarPopover({ value, onApply, onCancel }) {
         aria-modal="true"
         aria-label="Datum auswählen"
         onClick={(e) => e.stopPropagation()}
-        className="w-80 bg-white rounded-xl shadow-2xl border border-gray-200 p-5 select-none"
+        className="w-[23.875rem] bg-white rounded-sm shadow-2xl border border-gray-200 p-5 select-none"
       >
         {/* Month / Year Navigation Header */}
         <div className="flex items-center justify-between pb-3 mb-2 border-b border-gray-200">
@@ -103,12 +103,12 @@ export function CalendarPopover({ value, onApply, onCancel }) {
             type="button"
             onClick={handlePrevMonth}
             aria-label="Vorheriger Monat"
-            className="w-8 h-8 rounded-md border border-gray-200 flex items-center justify-center text-black hover:bg-gray-100 cursor-pointer"
+            className="w-8 h-8 rounded-md border border-gray-200 flex items-center justify-center text-black text-xl hover:bg-gray-100 cursor-pointer"
           >
             ‹
           </button>
 
-          <div className="flex items-center gap-1.5 text-base font-semibold text-black">
+          <div className="flex items-center gap-1.5 text-xl font-semibold text-black">
             <span>{MONTHS_DE[viewMonth]}</span>
             <select
               aria-label="Jahr auswählen"
@@ -131,14 +131,14 @@ export function CalendarPopover({ value, onApply, onCancel }) {
             type="button"
             onClick={handleNextMonth}
             aria-label="Nächster Monat"
-            className="w-8 h-8 rounded-md border border-gray-200 flex items-center justify-center text-black hover:bg-gray-100 cursor-pointer"
+            className="w-8 h-8 rounded-md border border-gray-200 flex items-center justify-center text-black text-xl hover:bg-gray-100 cursor-pointer"
           >
             ›
           </button>
         </div>
 
         {/* Weekday Labels */}
-        <div className="grid grid-cols-7 text-center text-xs font-semibold text-black mb-1.5">
+        <div className="grid grid-cols-7 text-center text-xl font-semibold text-black mb-1.5">
           {WEEKDAYS_DE.map((wd) => (
             <span key={wd} className="py-1">
               {wd}
@@ -147,7 +147,7 @@ export function CalendarPopover({ value, onApply, onCancel }) {
         </div>
 
         {/* Days Grid */}
-        <div className="grid grid-cols-7 gap-1 text-center text-sm mb-4">
+        <div className="grid grid-cols-7 gap-1 text-center text-lg mb-4">
           {Array.from({ length: startOffset }).map((_, idx) => (
             <span key={`empty-${idx}`} />
           ))}
@@ -161,7 +161,7 @@ export function CalendarPopover({ value, onApply, onCancel }) {
                   key={dayNum}
                   type="button"
                   onClick={() => selectDay(dayNum)}
-                  className={`h-8 w-8 mx-auto rounded-md flex items-center justify-center text-sm transition-colors cursor-pointer ${
+                  className={`h-8 w-8 mx-auto rounded-md flex items-center justify-center text-lg transition-colors cursor-pointer ${
                     isSelected
                       ? "border border-[#0B84CF] text-black font-semibold bg-[#EAF2FF]/60"
                       : "text-black hover:bg-gray-100"
@@ -175,11 +175,11 @@ export function CalendarPopover({ value, onApply, onCancel }) {
         </div>
 
         {/* Footer Actions */}
-        <div className="flex items-center justify-between gap-3 pt-1">
+        <div className="flex items-center justify-between gap-4 pt-1">
           <button
             type="button"
             onClick={onCancel}
-            className="flex-1 py-2 px-3 rounded-lg border border-gray-300 bg-white text-sm font-medium text-black hover:bg-gray-50 cursor-pointer"
+            className="flex-1 py-2 px-3 rounded-lg border border-gray-300 bg-white text-xl font-medium text-black hover:bg-gray-50 cursor-pointer"
           >
             Abbrechen
           </button>
@@ -187,7 +187,7 @@ export function CalendarPopover({ value, onApply, onCancel }) {
             type="button"
             onClick={() => draftIso && onApply(draftIso)}
             disabled={!draftIso}
-            className="flex-1 py-2 px-3 rounded-lg bg-[#0B84CF] text-sm font-semibold text-white hover:bg-[#05619A] disabled:opacity-50 cursor-pointer shadow-xs"
+            className="flex-1 py-2 px-3 rounded-lg bg-[#0B84CF] text-xl font-semibold text-white hover:bg-[#05619A] disabled:opacity-50 cursor-pointer shadow-xs"
           >
             Anwenden
           </button>
@@ -255,10 +255,10 @@ export default function BirthDatePicker({
 
   return (
     <div className="flex flex-col gap-1.5 w-full">
-      <label className="text-sm font-medium text-black">
+      <label className="text-xl font-medium text-black">
         {label}
         {required && (
-          <span className="text-[#B71D1D] font-bold ml-0.5" aria-hidden="true">
+          <span className="text-[#B71D1D] font-bold ml-0.5 text-xl" aria-hidden="true">
             *
           </span>
         )}
@@ -274,13 +274,13 @@ export default function BirthDatePicker({
           onBlur={() => setDraftText(null)}
           placeholder="TT.MM.JJJJ"
           required={required}
-          className="h-11 w-full rounded-md border border-gray-500 px-3.5 py-2 pr-10 text-base text-black placeholder-[#B8BBBD] bg-white transition-colors focus:border-[#0B84CF] focus:ring-2 focus:ring-[#0B84CF]/25 focus:outline-none"
+          className="h-[3.125rem] w-full rounded-md border border-gray-500 px-3.5 py-2 pr-10 text-base text-black placeholder-[#B8BBBD] bg-white transition-colors focus:border-[#0B84CF] focus:ring-2 focus:ring-[#0B84CF]/25 focus:outline-none"
         />
         <button
           type="button"
           onClick={() => setIsOpen(true)}
           aria-label="Kalender öffnen"
-          className="absolute right-3 top-2.5 text-[#0B84CF] hover:text-[#05619A] cursor-pointer p-0.5"
+          className="absolute right-3 top-2 text-[#0B84CF] hover:text-[#05619A] cursor-pointer p-0.5"
         >
           <svg
             xmlns="http://www.w3.org/2000/svg"
@@ -290,7 +290,7 @@ export default function BirthDatePicker({
             strokeWidth="2"
             strokeLinecap="round"
             strokeLinejoin="round"
-            className="w-5 h-5"
+            className="w-[1.875rem] h-[1.875rem]"
           >
             <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
             <line x1="16" y1="2" x2="16" y2="6" />

@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import InputField from "../components/InputField";
 import BirthDatePicker from "../components/DatePicker";
 import Accordion from "../components/Accordion";
@@ -31,15 +31,15 @@ const GENDER_OPTIONS = [
   { value: "unspecified", label: "Keine Angabe" },
 ];
 
-// European calling codes matching Figma mobile prefix selector
+// European calling codes matching mobile prefix selector
 const DIAL_CODE_OPTIONS = [
-  { value: "+49", label: "🇩🇪 +49" },
-  { value: "+43", label: "🇦🇹 +43" },
-  { value: "+41", label: "🇨🇭 +41" },
-  { value: "+45", label: "🇩🇰 +45" },
-  { value: "+33", label: "🇫🇷 +33" },
-  { value: "+39", label: "🇮🇹 +39" },
-  { value: "+385", label: "🇭🇷 +385" },
+  { value: "+49", flag: "🇩🇪", country: "Deutschland" },
+  { value: "+43", flag: "🇦🇹", country: "Österreich" },
+  { value: "+41", flag: "🇨🇭", country: "Schweiz" },
+  { value: "+45", flag: "🇩🇰", country: "Dänemark" },
+  { value: "+33", flag: "🇫🇷", country: "Frankreich" },
+  { value: "+39", flag: "🇮🇹", country: "Italien" },
+  { value: "+385", flag: "🇭🇷", country: "Kroatien" },
 ];
 
 // Fallback country ISO codes accepted by public.countries foreign key
@@ -158,6 +158,82 @@ function resolveMunichSector(plz, sectorRows) {
 function isValidEmail(email) {
   if (!email) return true;
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+}
+
+/**
+ * Custom country calling-code dropdown matching Figma mobile prefix design.
+ * Shows compact flag + dial code when closed, and full country names in the open menu.
+ */
+function DialCodeSelect({ value, onChange, ariaLabel }) {
+  const [isOpen, setIsOpen] = useState(false);
+  const containerRef = useRef(null);
+
+  const selected =
+    DIAL_CODE_OPTIONS.find((opt) => opt.value === value) ||
+    DIAL_CODE_OPTIONS[0];
+
+  useEffect(() => {
+    function handleClickOutside(event) {
+      if (
+        containerRef.current &&
+        !containerRef.current.contains(event.target)
+      ) {
+        setIsOpen(false);
+      }
+    }
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
+  return (
+    <div ref={containerRef} className="relative h-full">
+      <button
+        type="button"
+        aria-label={ariaLabel}
+        aria-haspopup="listbox"
+        aria-expanded={isOpen}
+        onClick={() => setIsOpen((prev) => !prev)}
+        className="h-full px-3 flex items-center gap-1.5 border-r border-gray-300 bg-white text-black text-xl whitespace-nowrap cursor-pointer focus:outline-none"
+      >
+        <span>{selected.flag}</span>
+        <span>{selected.value}</span>
+        <span className="text-xs text-gray-600 ml-0.5">⌄</span>
+      </button>
+
+      {isOpen && (
+        <ul
+          role="listbox"
+          aria-label={ariaLabel}
+          className="absolute left-0 top-full mt-1.5 z-40 w-[20.625rem] max-h-60 overflow-y-auto rounded-md border border-gray-300 bg-white shadow-lg divide-y divide-gray-200"
+        >
+          {DIAL_CODE_OPTIONS.map((opt) => {
+            const isSelected = opt.value === value;
+            return (
+              <li
+                key={opt.value}
+                role="option"
+                aria-selected={isSelected}
+                onClick={() => {
+                  onChange(opt.value);
+                  setIsOpen(false);
+                }}
+                className={`px-3.5 py-2.5 text-lg flex items-center gap-2.5 cursor-pointer transition-colors ${
+                  isSelected
+                    ? "bg-[#0B84CF] text-white font-medium"
+                    : "text-black bg-white hover:bg-[#EBF5FC]"
+                }`}
+              >
+                <span>{opt.flag}</span>
+                <span>
+                  {opt.value} {opt.country}
+                </span>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </div>
+  );
 }
 
 /**
@@ -504,7 +580,7 @@ export default function NewMemberForm() {
                   Persönliche Daten
                 </legend>
 
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-[3.125rem]">
                   <SelectDropdown
                     id="salutation"
                     label="Anrede"
@@ -570,7 +646,7 @@ export default function NewMemberForm() {
                   placeholder="z. B. Musterstraße 123"
                 />
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-[3.125rem]">
                   <div>
                     <InputField
                       id="plz"
@@ -599,7 +675,7 @@ export default function NewMemberForm() {
                   />
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-[3.125rem]">
                   <SelectDropdown
                     id="country"
                     label="Land"
@@ -621,29 +697,20 @@ export default function NewMemberForm() {
                   />
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-[3.125rem]">
                   <div className="flex flex-col gap-1.5">
                     <label
                       htmlFor="mobile"
-                      className="text-sm font-medium text-black"
+                      className="text-xl font-medium text-black"
                     >
                       Mobil
                     </label>
-                    <div className="flex h-11 rounded-md border border-gray-500 bg-white overflow-hidden focus-within:border-[#0B84CF] focus-within:ring-2 focus-within:ring-[#0B84CF]/25">
-                      <select
-                        aria-label="Ländervorwahl Mobil"
+                    <div className="flex h-[3.125rem] rounded-md border border-gray-500 bg-white focus-within:border-[#0B84CF] focus-within:ring-2 focus-within:ring-[#0B84CF]/25">
+                      <DialCodeSelect
+                        ariaLabel="Ländervorwahl Mobil"
                         value={formData.mobile_vorwahl}
-                        onChange={(e) =>
-                          handleChange("mobile_vorwahl", e.target.value)
-                        }
-                        className="px-2.5 border-r border-gray-300 bg-white text-black text-sm focus:outline-none cursor-pointer"
-                      >
-                        {DIAL_CODE_OPTIONS.map((opt) => (
-                          <option key={opt.value} value={opt.value}>
-                            {opt.label}
-                          </option>
-                        ))}
-                      </select>
+                        onChange={(val) => handleChange("mobile_vorwahl", val)}
+                      />
                       <input
                         id="mobile"
                         type="tel"
@@ -655,7 +722,7 @@ export default function NewMemberForm() {
                           )
                         }
                         placeholder="170 1234567"
-                        className="w-full px-3 text-base text-black placeholder-[#B8BBBD] focus:outline-none"
+                        className="w-full rounded-r-md px-3 text-xl text-black placeholder-[#B8BBBD] focus:outline-none"
                       />
                     </div>
                   </div>
@@ -682,7 +749,6 @@ export default function NewMemberForm() {
                     handleChange("email", noSpaces);
                   }}
                   placeholder="z. B. name@domain.de"
-                  autoComplete="email"
                   autoCapitalize="none"
                   spellCheck={false}
                 />
@@ -700,7 +766,7 @@ export default function NewMemberForm() {
                       placeholder="Name"
                       onlyLetters
                     />
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-[3.125rem]">
                       <SelectDropdown
                         id="emergency-relation"
                         label="Beziehung"
@@ -716,25 +782,18 @@ export default function NewMemberForm() {
                       <div className="flex flex-col gap-1.5">
                         <label
                           htmlFor="emergency-phone"
-                          className="text-sm font-medium text-black"
+                          className="text-xl font-medium text-black"
                         >
                           Mobil (Notfall)
                         </label>
-                        <div className="flex h-11 rounded-md border border-gray-500 bg-white overflow-hidden focus-within:border-[#0B84CF] focus-within:ring-2 focus-within:ring-[#0B84CF]/25">
-                          <select
-                            aria-label="Ländervorwahl Notfallkontakt"
+                        <div className="flex h-[3.125rem] rounded-md border border-gray-500 bg-white focus-within:border-[#0B84CF] focus-within:ring-2 focus-within:ring-[#0B84CF]/25">
+                          <DialCodeSelect
+                            ariaLabel="Ländervorwahl Notfallkontakt"
                             value={formData.notfall_vorwahl}
-                            onChange={(e) =>
-                              handleChange("notfall_vorwahl", e.target.value)
+                            onChange={(val) =>
+                              handleChange("notfall_vorwahl", val)
                             }
-                            className="px-2.5 border-r border-gray-300 bg-white text-black text-sm focus:outline-none cursor-pointer"
-                          >
-                            {DIAL_CODE_OPTIONS.map((opt) => (
-                              <option key={opt.value} value={opt.value}>
-                                {opt.label}
-                              </option>
-                            ))}
-                          </select>
+                          />
                           <input
                             id="emergency-phone"
                             type="tel"
@@ -746,7 +805,7 @@ export default function NewMemberForm() {
                               )
                             }
                             placeholder="170 1234567"
-                            className="w-full px-3 text-base text-black placeholder-[#B8BBBD] focus:outline-none"
+                            className="w-full rounded-r-md px-3 text-xl text-black placeholder-[#B8BBBD] focus:outline-none"
                           />
                         </div>
                       </div>
@@ -787,7 +846,7 @@ export default function NewMemberForm() {
             )}
 
             {/* Footer navigation buttons */}
-            <div className="grid grid-cols-2 items-center pt-4">
+            <div className="grid grid-cols-2 items-center pt-4 gap-[3.125rem]">
               <div className="flex justify-center">
                 {currentStep > 1 && (
                   <FormButton

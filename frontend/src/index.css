@@ -111,7 +111,9 @@
   border: 1px solid #d1d5db;
   border-radius: 0.625rem;
   padding: 0.875rem 1.688rem;
-  background-color: var(--color-surface); /* Push down below the dark blue header bar */
+  background-color: var(
+    --color-surface
+  ); /* Push down below the dark blue header bar */
   margin-bottom: 4.625rem; /* Push down below the dark blue header bar */
   margin-top: -0.75rem; /* Push down below the dark blue header bar */
 }
@@ -121,7 +123,7 @@
   width: 100%;
   background-color: var(--color-bg-tint);
   color: var(--color-text-primary);
-  font-size: 1.125rem; /* 18px */
+  font-size: 1.5rem; /* 18px */
   font-weight: 500;
   padding: 0.625rem 1rem;
   border-radius: 0.375rem;
@@ -195,4 +197,14 @@
 
 .btn-secondary:hover:not(:disabled) {
   background-color: #f9fafb;
+}
+
+/* Hide browser AutoFill / Contacts icons inside text inputs */
+input::-webkit-contacts-auto-fill-button,
+input::-webkit-credentials-auto-fill-button {
+  visibility: hidden;
+  display: none !important;
+  pointer-events: none;
+  position: absolute;
+  right: 0;
 }

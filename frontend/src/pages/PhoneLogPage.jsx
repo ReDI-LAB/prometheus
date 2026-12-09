@@ -61,7 +61,6 @@ export default function PhoneLogPage() {
 
   // --- UI Feedback & Submission States ---
   const [showConfirmation, setShowConfirmation] = useState(false);
-  const [saveSuccess, setSaveSuccess] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -171,17 +170,13 @@ export default function PhoneLogPage() {
         note,
       });
 
-      setSaveSuccess(true);
+      ;
       setUndoSnapshot(null);
       setSelectedMember(null);
       setCaller("");
       setDuration("");
       setReason("");
       setNote("");
-
-      setTimeout(() => {
-        setSaveSuccess(false);
-      }, 3000);
     } catch (error) {
       setErrorMessage(error.message);
     } finally {
@@ -415,34 +410,6 @@ export default function PhoneLogPage() {
           </div>
         )}
       </div>
-
-      {/* Figma Success Overlay Card */}
-      {saveSuccess && (
-        <div className="fixed inset-0 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4 z-50">
-          <div
-            role="status"
-            aria-live="polite"
-            className="bg-white rounded-xl shadow-xl px-10 py-8 text-center max-w-sm w-full"
-          >
-            <div className="w-12 h-12 rounded-full bg-[#0E8B06] text-white flex items-center justify-center mx-auto mb-3">
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="3"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                className="w-6 h-6"
-              >
-                <polyline points="20 6 9 17 4 12" />
-              </svg>
-            </div>
-            <h3 className="text-xl font-bold text-[#0E8B06] mb-1">Super!</h3>
-            <p className="text-sm text-black">Daten erfolgreich gespeichert.</p>
-          </div>
-        </div>
-      )}
 
       <ConfirmationCard
         isOpen={showConfirmation}

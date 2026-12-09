@@ -295,9 +295,9 @@ export default function BabPage() {
       setMonthlyVisits(null);
       setStatusOverride(null);
       setIsEditingStatus(false);
+      setArrival("");
+      setDeparture("");
       setNote("");
-
-      setTimeout(() => {}, 3000);
     } catch (error) {
       setErrorMessage(error.message);
     } finally {
