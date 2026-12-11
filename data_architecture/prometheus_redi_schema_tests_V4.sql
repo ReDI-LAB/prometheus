@@ -35,6 +35,17 @@ SELECT pg_temp.check_redi('Five monthly partitioned parents',
   WHERE n.nspname='public' AND c.relkind='p'));
 SELECT pg_temp.check_redi('Cash lookup labels retained',
  (SELECT count(*)=5 FROM public.currencies));
+SELECT pg_temp.check_redi('Screenshot salutation labels and order use retained and new codes',
+ (SELECT array_agg(code ORDER BY sort_order)=ARRAY['mr','ms','ms_en','er','dr','prof','other']
+     AND array_agg(label ORDER BY sort_order)=ARRAY['Herr','Frau','Ms','Er','Dr','Prof','Sonstiges']
+  FROM public.salutations WHERE code IN ('mr','ms','ms_en','er','dr','prof','other')));
+SELECT pg_temp.check_redi('German gender labels and order retain the original codes',
+ (SELECT array_agg(code ORDER BY sort_order)=ARRAY['male','female','diverse']
+     AND array_agg(label ORDER BY sort_order)=ARRAY['Männlich','Weiblich','Divers']
+  FROM public.genders WHERE code IN ('male','female','diverse')));
+SELECT pg_temp.check_redi('Unspecified lookup codes remain after the screenshot choices',
+ EXISTS(SELECT 1 FROM public.salutations WHERE code='unspecified' AND label='Keine Angabe' AND sort_order=8)
+ AND EXISTS(SELECT 1 FROM public.genders WHERE code='unspecified' AND label='Keine Angabe' AND sort_order=4));
 SELECT pg_temp.check_redi('Accounts lookup and live/archive account fields are absent',
  to_regclass('public.accounts') IS NULL
  AND NOT EXISTS(SELECT 1 FROM information_schema.columns WHERE table_schema='public'
@@ -104,6 +115,23 @@ INSERT INTO public.members(member_id,clubhouse_id,first_name,last_name,date_of_b
  ('30000000-0000-0000-0000-000000000001','10000000-0000-0000-0000-000000000001','Test','Müller',DATE '1990-01-01',current_date-100),
  ('30000000-0000-0000-0000-000000000002','10000000-0000-0000-0000-000000000001','Test','Müller',DATE '1991-01-01',current_date-100),
  ('30000000-0000-0000-0000-000000000003','10000000-0000-0000-0000-000000000003','Test','UnknownBalance',DATE '1992-01-01',current_date-100);
+DO $choices$
+DECLARE choice record;
+BEGIN
+ FOR choice IN SELECT code FROM public.salutations LOOP
+  UPDATE public.members SET salutation=choice.code
+  WHERE member_id='30000000-0000-0000-0000-000000000001';
+ END LOOP;
+ FOR choice IN SELECT code FROM public.genders LOOP
+  UPDATE public.members SET gender=choice.code
+  WHERE member_id='30000000-0000-0000-0000-000000000001';
+ END LOOP;
+ UPDATE public.members SET salutation=NULL,gender=NULL
+ WHERE member_id='30000000-0000-0000-0000-000000000001';
+END $choices$;
+SELECT pg_temp.check_redi('Members accept every configured salutation and gender and optional NULL',
+ (SELECT salutation IS NULL AND gender IS NULL FROM public.members
+  WHERE member_id='30000000-0000-0000-0000-000000000001'));
 SELECT pg_temp.check_redi('Optional landline and interviewer default to NULL',
  (SELECT landline_phone IS NULL AND ori_interviewer_id IS NULL FROM public.members
   WHERE member_id='30000000-0000-0000-0000-000000000001'));

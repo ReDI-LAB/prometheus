@@ -17,6 +17,10 @@ Decisions confirmed by Natalia on 25 November 2026. The client confirmed two sep
 
 ## Backend field mapping
 
+The data-only lookup update of 10 December 2026 is documented in [Registration lookup update](README.md#registration-lookup-update-10-december-2026). It retains table structure and existing codes, uses German gender labels, and adds the screenshot salutation options. The updated installer supplies the same values for new databases. Installed databases use `prometheus_redi_update_lookups_20261210.sql`; the V3-to-V4 structural upgrade alone does not update these dictionaries.
+
+Verified on a disposable PostgreSQL 17.5 cluster on 10 December 2026: all 124 regression checks passed on both a fresh V4 install and an existing V4 install after the lookup update. Before/after snapshots confirmed that member values, other public-table data and custom lookup rows were preserved. Schema-only dumps were identical. A repeat run changed no rows. A deliberate permission error on the second dictionary rolled back changes to the first, and running against the wrong database was rejected. SQL, migration and Excel lookup values were compared for exact agreement. The working database was not changed.
+
 | UI input | Write target | May be omitted? |
 | --- | --- | --- |
 | Mobile | `members.phone` | SQL continues to allow NULL; the form's required-field rule is an application decision. |

@@ -613,16 +613,24 @@ CREATE INDEX ix_transfer_member ON public.member_clubhouse_history(member_id,tra
 
 -- 6. Initial lookup data: all rows from the client workbook.
 
+-- Registration screenshots, 10 December 2026. Keep existing codes and optional NULL fields.
+-- The old ms code displays Frau; Ms is a separate choice (ms_en). Er is copied literally.
+-- Keep unspecified for legacy records, after the screenshot choices.
 INSERT INTO public.salutations (code, label, sort_order) VALUES
-    ('ms', 'Ms.', 1),
-    ('mr', 'Mr.', 2),
-    ('unspecified', 'Not specified', 3);
+    ('mr', 'Herr', 1),
+    ('ms', 'Frau', 2),
+    ('ms_en', 'Ms', 3),
+    ('er', 'Er', 4),
+    ('dr', 'Dr', 5),
+    ('prof', 'Prof', 6),
+    ('other', 'Sonstiges', 7),
+    ('unspecified', 'Keine Angabe', 8);
 
 INSERT INTO public.genders (code, label, sort_order) VALUES
-    ('female', 'Female', 1),
-    ('male', 'Male', 2),
-    ('diverse', 'Diverse', 3),
-    ('unspecified', 'Not specified', 4);
+    ('male', 'Männlich', 1),
+    ('female', 'Weiblich', 2),
+    ('diverse', 'Divers', 3),
+    ('unspecified', 'Keine Angabe', 4);
 
 INSERT INTO public.activity_statuses (code, label, sort_order) VALUES
     ('active', 'Active', 1),

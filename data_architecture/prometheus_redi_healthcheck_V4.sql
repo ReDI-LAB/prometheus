@@ -34,6 +34,8 @@ JOIN pg_namespace n ON n.oid=parent.relnamespace
 WHERE n.nspname='public' AND parent.relkind='p'
 GROUP BY parent.relname ORDER BY parent.relname;
 SELECT code,label,sort_order FROM public.currencies ORDER BY sort_order;
+SELECT code,label,sort_order FROM public.salutations ORDER BY sort_order,code;
+SELECT code,label,sort_order FROM public.genders ORDER BY sort_order,code;
 SELECT sector,count(*) AS postal_codes FROM public.sectors GROUP BY sector ORDER BY sector;
 SELECT 'account_removed' AS check_name,
  CASE WHEN to_regclass('public.accounts') IS NULL

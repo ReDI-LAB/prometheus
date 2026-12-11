@@ -8,9 +8,10 @@ PostgreSQL 17+ schema for a new teaching/test database, based on the client's Re
 | --- | --- |
 | [prometheus_redi_schema_V4.sql](prometheus_redi_schema_V4.sql) | Complete installer for a new, empty database |
 | [prometheus_redi_upgrade_V3_to_V4.sql](prometheus_redi_upgrade_V3_to_V4.sql) | Upgrade an installed V3 database while preserving its rows |
+| [prometheus_redi_update_lookups_20261210.sql](prometheus_redi_update_lookups_20261210.sql) | Repeatable data-only update of salutations and genders in an installed database |
 | [V4 changes and backend mapping](prometheus_redi_changes_V4_EN.md) | Confirmed decisions, field mapping and remaining application work |
 | [prometheus_redi_schema_V4.xlsx](prometheus_redi_schema_V4.xlsx) | Complete current core Excel specification, including all 15 lookup dictionaries and V4 optional form fields |
-| [prometheus_redi_schema_tests_V4.sql](prometheus_redi_schema_tests_V4.sql) | 120 regression checks, with test changes rolled back |
+| [prometheus_redi_schema_tests_V4.sql](prometheus_redi_schema_tests_V4.sql) | 124 regression checks, with test changes rolled back |
 | [prometheus_redi_healthcheck_V4.sql](prometheus_redi_healthcheck_V4.sql) | Read-only database checks |
 | [check_redi_from_python.py](check_redi_from_python.py) | Direct Python-to-PostgreSQL check |
 | [Backend core diagram](prometheus_redi_core_V4_EN.mmd) | Nine core tables for backend planning |
@@ -29,12 +30,41 @@ Use PostgreSQL 17 or later and a database-owner account for installation and tea
 1. If the test database does not exist, run [00-create-prometheus-redi.sql](00-create-prometheus-redi.sql) in autocommit mode. It creates `prometheus_redi`.
 2. Open an SQL editor connected to that database. Confirm with `SELECT current_database();`.
 3. Run the entire `prometheus_redi_schema_V4.sql` installer with stop-on-error.
-4. Run the entire `prometheus_redi_schema_tests_V4.sql`. Look for **120** passed tests and `ALL TESTS PASSED`. Execution statistics alone do not confirm success.
+4. Run the entire `prometheus_redi_schema_tests_V4.sql`. Look for **124** passed tests and `ALL TESTS PASSED`. Execution statistics alone do not confirm success.
 5. Run `prometheus_redi_healthcheck_V4.sql` for a read-only check.
 
 In DBeaver, **Alt+X** executes the whole file when no fragment is selected. If a script fails, stop and run `ROLLBACK;` before investigating.
 
-The installer is for a **new, empty schema** and refuses to overwrite an installed schema. Do not run it at application startup. Saving these files does not update an existing database; for an installed V3 database, use `prometheus_redi_upgrade_V3_to_V4.sql` once, then the V4 tests. The upgrade adds nullable fields without rewriting existing phone values. Review and back up an existing database before applying it during a write pause.
+The installer is for a **new, empty schema** and refuses to overwrite an installed schema. Do not run it at application startup. Saving these files does not update an existing database; for an installed V3 database, use `prometheus_redi_upgrade_V3_to_V4.sql` once, apply the lookup update below, then run the V4 tests. The upgrade adds nullable fields without rewriting existing phone values. Review and back up an existing database before applying it during a write pause.
+
+## Registration lookup update, 10 December 2026
+
+The current V4 installer and Excel specification use the registration screenshots supplied on 10 December 2026. Table structure and the existing `members.salutation` and `members.gender` fields are unchanged. Existing technical codes remain valid.
+
+| Salutation code | Display label | Order |
+| --- | --- | --- |
+| `mr` | Herr | 1 |
+| `ms` | Frau | 2 |
+| `ms_en` | Ms | 3 |
+| `er` | Er | 4 |
+| `dr` | Dr | 5 |
+| `prof` | Prof | 6 |
+| `other` | Sonstiges | 7 |
+| `unspecified` | Keine Angabe | 8 |
+
+Gender choices are `male` / Männlich (1), `female` / Weiblich (2), `diverse` / Divers (3), followed by the retained `unspecified` / Keine Angabe (4). `Er` is copied exactly from the screenshot. The old `ms` code now displays Frau; the separate screenshot option Ms uses the new `ms_en` code. Existing member values are not rewritten.
+
+For an **already installed V4 database**, back up, connect as the database owner, and run the entire [lookup update](prometheus_redi_update_lookups_20261210.sql) with stop-on-error. It uses one transaction and can be repeated. It updates labels and order for the listed codes, inserts missing entries and preserves other custom lookup rows. It does not change tables, constraints, permissions, members or deletion-archive behaviour. For an installed V3 database, apply the V3-to-V4 upgrade first, then this lookup update. New installations already include these values.
+
+In DBeaver, open the update file on the intended `prometheus_redi` connection and run the whole script with Alt+X. With psql, from the project root:
+
+```sh
+psql -X -v ON_ERROR_STOP=1 -h localhost -p 5433 -U postgres -d prometheus_redi -f data_architecture/prometheus_redi_update_lookups_20261210.sql
+```
+
+Use the actual owner login and port of your installation. The script prints both resulting dictionaries ordered by `sort_order, code`. If an error occurs in a GUI session, run `ROLLBACK;` before retrying. Do not run the full schema installer on an existing database or delete its Docker volume to apply this update.
+
+The form displays `label` and sends `code`. To reproduce exactly the screenshot choices, the application excludes `code='unspecified'` from each dropdown, orders by `sort_order, code`, and sends NULL when an optional choice is left empty. Keep the legacy code readable for existing records. This filtering is application work; changing lookup rows alone does not hide an option.
 
 ## Backend tables and SQL responsibilities
 
@@ -122,4 +152,4 @@ This is a teaching/test implementation. Production access configuration, approve
 
 ## Verification
 
-V3 passed 106 SQL checks and direct Python write/read/rollback verification on 18 November 2026. V4 has 120 SQL regression checks covering the added optional fields, their foreign key, deletion snapshots and redaction. Release verification covers both a fresh V4 installation and a V3-to-V4 upgrade on a disposable PostgreSQL 17 cluster. The working database is not modified by preparing these files.
+V3 passed 106 SQL checks and direct Python write/read/rollback verification on 18 November 2026. V4 has 124 SQL regression checks covering the added optional fields, their foreign key, deletion snapshots, redaction and the registration lookup choices. Release verification covers both a fresh V4 installation and a V3-to-V4 upgrade on a disposable PostgreSQL 17 cluster. The working database is not modified by preparing these files.
