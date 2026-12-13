@@ -50,3 +50,4 @@ In the frontend directory, you can run:
  - `npm run build`: Compiles and bundles production assets.
  - `npm run lint`: Runs ESLint to inspect code quality.
  - `npm run preview`: Previews the production build locally.
+ - `npm test`: Running tests in the terminal.
