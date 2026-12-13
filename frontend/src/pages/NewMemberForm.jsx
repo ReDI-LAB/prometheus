@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from "react";
+import { useNavigate } from "react-router-dom";
 import InputField from "../components/InputField";
 import BirthDatePicker from "../components/DatePicker";
 import Accordion from "../components/Accordion";
@@ -242,6 +243,7 @@ function DialCodeSelect({ value, onChange, ariaLabel }) {
  */
 export default function NewMemberForm() {
   const { addMember } = useMembers();
+  const navigate = useNavigate();
 
   const [currentStep, setCurrentStep] = useState(1);
   const [formData, setFormData] = useState(INITIAL_FORM_DATA);
@@ -469,7 +471,7 @@ export default function NewMemberForm() {
   }
 
   /**
-   * Submits the new member record to the API, updates global context, and resets the wizard.
+   * Submits the new member record to the API, updates global context, and resets the wizard. and navigates back to the home dashboard.
    */
   async function handleFinalSave() {
     setIsSubmitting(true);
@@ -484,13 +486,11 @@ export default function NewMemberForm() {
 
       setShowConfirmation(false);
       setSaveSuccess(true);
-      setCurrentStep(1);
-      setPlzWarning("");
-      setFormData(INITIAL_FORM_DATA);
 
       setTimeout(() => {
         setSaveSuccess(false);
-      }, 3000);
+        navigate("/");
+      }, 1500);
     } catch (err) {
       setShowConfirmation(false);
       setErrorMessage(`Fehler beim Speichern des Mitglieds: ${err.message}`);

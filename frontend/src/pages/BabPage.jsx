@@ -476,7 +476,15 @@ export default function BabPage() {
             <dl className="space-y-2.5 pt-1 text-xl" aria-live="polite">
               <div className="flex items-baseline gap-1.5 text-[#5E5E5F]">
                 <dt>Gesamtdauer:</dt>
-                <dd className="text-[#5E5E5F]">
+                <dd
+                  className={
+                    isArrivalValid &&
+                    isDepartureValid &&
+                    !isDepartureBeforeArrival
+                      ? "text-black font-medium"
+                      : "text-[#5E5E5F]"
+                  }
+                >
                   <output htmlFor="arrival departure">{totalHours}</output>
                 </dd>
               </div>
@@ -485,7 +493,13 @@ export default function BabPage() {
                 <div className="flex items-center gap-1.5">
                   <dt>Status:</dt>
                   {!isEditingStatus && (
-                    <dd className="text-[#5E5E5F] inline-flex items-center gap-1.5">
+                    <dd
+                      className={`inline-flex items-center gap-1.5 ${
+                        selectedMember || statusOverride !== null
+                          ? "text-black font-medium"
+                          : "text-[#5E5E5F]"
+                      }`}
+                    >
                       <span>{formattedStatusLabel}</span>
                       <button
                         type="button"
@@ -535,7 +549,13 @@ export default function BabPage() {
 
               <div className="flex items-baseline gap-1.5 text-[#5E5E5F]">
                 <dt>Anwesenheiten:</dt>
-                <dd className="text-[#5E5E5F]">{attendanceMonthly}</dd>
+                <dd
+                  className={
+                    selectedMember ? "text-black font-medium" : "text-[#5E5E5F]"
+                  }
+                >
+                  {attendanceMonthly}
+                </dd>
               </div>
             </dl>
 
