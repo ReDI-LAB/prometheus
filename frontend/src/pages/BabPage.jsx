@@ -6,6 +6,11 @@ import ConfirmationCard from "../components/ConfirmationCard";
 import { CalendarPopover } from "../components/DatePicker";
 import { createAttendance, fetchAttendanceSummary } from "../services/api";
 import { useMembers } from "../context/useMembers";
+import {
+  formatTimeInput,
+  isValid24HourTime,
+  calculateDuration,
+} from "../utils/formHelpers";
 
 /**
  * Calculates previous business day (Monday through Friday) synchronously.
@@ -22,70 +27,6 @@ function getPreviousBusinessDay() {
   const lastWorkday = new Date(today);
   lastWorkday.setDate(today.getDate() - diff);
   return lastWorkday.toISOString().split("T")[0];
-}
-
-const TIME_24H_REGEX = /^([01]\d|2[0-3]):([0-5]\d)$/;
-
-/**
- * Formats raw digits into HH:MM (e.g., "0930" -> "09:30").
- * Allows deleting across the colon smoothly.
- *
- * @param {string} rawValue - Raw user input
- * @param {string} previousValue - Previous formatted state
- * @returns {string} Masked HH:MM string
- */
-function formatTimeInput(rawValue, previousValue = "") {
-  const digits = rawValue.replace(/\D/g, "").slice(0, 4);
-
-  if (digits.length <= 2) {
-    // Keep trailing colon only when typing forward past 2 digits
-    if (digits.length === 2 && previousValue.length < rawValue.length) {
-      return `${digits}:`;
-    }
-    return digits;
-  }
-
-  return `${digits.slice(0, 2)}:${digits.slice(2)}`;
-}
-
-/**
- * Checks whether a string is a valid 24-hour time (00:00 - 23:59).
- *
- * @param {string} value - Time string
- * @returns {boolean} True if valid HH:MM
- */
-function isValid24HourTime(value) {
-  return TIME_24H_REGEX.test(value);
-}
-
-/**
- * Calculates human-readable duration in hours and minutes.
- *
- * @param {string} arrival - Arrival time formatted as "HH:MM"
- * @param {string} departure - Departure time formatted as "HH:MM"
- * @returns {string} Formatted duration string in German units
- */
-function calculateDuration(arrival, departure) {
-  if (!isValid24HourTime(arrival) || !isValid24HourTime(departure)) {
-    return "0 Std. 0 Min.";
-  }
-
-  const [aH, aM] = arrival.split(":").map(Number);
-  const [dH, dM] = departure.split(":").map(Number);
-
-  const diffMinutes = dH * 60 + dM - (aH * 60 + aM);
-  if (diffMinutes <= 0) return "0 Std. 0 Min.";
-
-  const hours = Math.floor(diffMinutes / 60);
-  const minutes = diffMinutes % 60;
-
-  if (hours > 0 && minutes > 0) {
-    return `${hours} Std. ${minutes} Min.`;
-  }
-  if (hours > 0) {
-    return `${hours} Std.`;
-  }
-  return `${minutes} Min.`;
 }
 
 /**

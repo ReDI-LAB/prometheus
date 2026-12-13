@@ -9,6 +9,7 @@ import ConfirmationCard from "../components/ConfirmationCard";
 import SelectDropdown from "../components/SelectDropdown";
 import { createMember, fetchLookups, fetchStaff } from "../services/api";
 import { useMembers } from "../context/useMembers";
+import { isValidEmail, resolveMunichSector } from "../utils/formHelpers";
 
 // Step definitions for the multi-step registration wizard
 const STEPS = [
@@ -70,14 +71,6 @@ const FALLBACK_RELATIONSHIP_OPTIONS = [
   { value: "other", label: "Sonstige" },
 ];
 
-// German display labels for database sector codes (North, South, East, West)
-const SECTOR_LABELS_DE = {
-  North: "Nord",
-  South: "Süd",
-  East: "Ost",
-  West: "West",
-};
-
 // Initial blank form state matching database column requirements
 const INITIAL_FORM_DATA = {
   // Step 1: Personal Details
@@ -110,56 +103,6 @@ const INITIAL_FORM_DATA = {
   mitgliedsstatus: "mo",
   aktivitaetsstatus: "Aktiv",
 };
-
-/**
- * Resolves a 5-digit postal code against the Munich pilot sectors lookup list.
- *
- * @param {string} plz - 5-digit German postal code
- * @param {Array<{postal_code: string, sector: string}>} sectorRows - Rows from GET /api/v1/lookups
- * @returns {{ isValid: boolean, sectorLabel: string }} Lookup match status and German sector label
- */
-function resolveMunichSector(plz, sectorRows) {
-  if (!plz || plz.length < 5) {
-    return { isValid: true, sectorLabel: "" };
-  }
-
-  if (!Array.isArray(sectorRows) || sectorRows.length === 0) {
-    if (!plz.startsWith("80") && !plz.startsWith("81")) {
-      return { isValid: false, sectorLabel: "" };
-    }
-    const prefix = plz.substring(0, 3);
-    if (["803", "807", "808", "809"].includes(prefix))
-      return { isValid: true, sectorLabel: "Nord" };
-    if (["813", "814", "815"].includes(prefix))
-      return { isValid: true, sectorLabel: "Ost" };
-    if (["816", "817", "818", "819"].includes(prefix))
-      return { isValid: true, sectorLabel: "Ost" };
-    if (["806", "812"].includes(prefix))
-      return { isValid: true, sectorLabel: "West" };
-    return { isValid: true, sectorLabel: "Süd" };
-  }
-
-  const match = sectorRows.find((row) => row.postal_code === plz);
-  if (!match) {
-    return { isValid: false, sectorLabel: "" };
-  }
-
-  return {
-    isValid: true,
-    sectorLabel: SECTOR_LABELS_DE[match.sector] || match.sector,
-  };
-}
-
-/**
- * Validates basic email formatting: text@domain.tld.
- *
- * @param {string} email - Email address string to test
- * @returns {boolean} True if valid or empty, false otherwise
- */
-function isValidEmail(email) {
-  if (!email) return true;
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-}
 
 /**
  * Custom country calling-code dropdown matching Figma mobile prefix design.
