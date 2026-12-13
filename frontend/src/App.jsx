@@ -3,7 +3,7 @@ import HomePage from "./pages/HomePage";
 import BabPage from "./pages/BabPage";
 import PhoneLogPage from "./pages/PhoneLogPage";
 import NewMemberForm from "./pages/NewMemberForm";
-import clubhouseLogo from "./assets/logo.jpg";
+import clubhouseLogo from "./assets/logo.png";
 import HomeButtom from "./assets/icon.svg";
 
 /**
